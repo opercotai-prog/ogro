@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251b">
+<title>AGRO TWIN — цифровой двойник участка</title>
+<script async src="https://docs.opencv.org/4.x/opencv.js" onload="onOpenCvLoaded()"></script>
+<style>
+:root{--bg:#f4f7f2;--paper:#fff;--ink:#17271d;--muted:#718075;--line:#e4ebe2;--green:#28794b;--green2:#e8f4eb;--lime:#c8e7a5;--amber:#b77a20;--red:#bd5750;--shadow:0 12px 35px #183a2110}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:0 28px}
+.topbar{height:74px;background:#10251b;color:#f4fbf5;display:flex;align-items:center;justify-content:space-between;padding:0 max(28px,calc((100vw - 1384px)/2));position:sticky;top:0;z-index:10;border-bottom:1px solid #ffffff17}
+.logo{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.8px}.logo-mark{width:35px;height:35px;border-radius:11px;background:#c8e7a5;color:#173b25;display:grid;place-items:center;font-size:20px}.logo span{color:#c8e7a5}.top-right{display:flex;align-items:center;gap:18px;color:#c5d5c9;font-size:13px}.live-pill{border:1px solid #52745c;border-radius:30px;padding:7px 11px;color:#d9f4df;display:flex;align-items:center;gap:7px}.live-pill i{width:7px;height:7px;background:#83d99a;border-radius:50%}
+.hero{padding:36px 0 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--green);text-transform:uppercase}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-1.5px;margin:9px 0 10px}.hero p{margin:0;color:var(--muted);max-width:640px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:13px;transition:.15s}.btn-primary{background:var(--green);color:white}.btn-primary:hover{background:#1d603a}.btn-light{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn-dark{background:#193323;color:white}.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow:auto}.nav a{white-space:nowrap;text-decoration:none;color:#718075;padding:12px 15px;font-size:13px;font-weight:700;border-bottom:2px solid transparent}.nav a.active,.nav a:hover{color:var(--green);border-color:var(--green)}
+.section{scroll-margin-top:94px;margin-bottom:26px}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:14px}.section-head h2{font-size:19px;margin:0;letter-spacing:-.4px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.grid{display:grid;gap:15px}.overview{grid-template-columns:1.55fr 1fr 1fr 1fr}.stat,.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:17px 18px}.stat-label{color:var(--muted);font-size:12px;font-weight:600}.stat-value{font-size:29px;font-weight:800;letter-spacing:-1px;margin:7px 0 2px}.stat-note{font-size:11px;color:var(--green)}.stat:first-child{background:#173a27;color:#fff;border-color:#173a27}.stat:first-child .stat-label,.stat:first-child .stat-note{color:#c5dfca}
+.content-grid{grid-template-columns:1.35fr .85fr}.panel{overflow:hidden}.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head h3{margin:0;font-size:14px}.panel-body{padding:17px}.map-layout{display:grid;grid-template-columns:1fr 210px;gap:18px;align-items:center}.plot{min-height:290px;border-radius:13px;padding:20px;background:linear-gradient(135deg,#e9f1e4,#f2f5e9);position:relative;overflow:hidden;border:1px solid #dce8d7}.plot:before,.plot:after{content:"";position:absolute;background:#d7e5d0;opacity:.5;border-radius:50%}.plot:before{width:180px;height:180px;right:-60px;top:-75px}.plot:after{width:140px;height:140px;left:-65px;bottom:-75px}.plot-label{position:relative;z-index:1;font-size:11px;color:#657b65;font-weight:700;letter-spacing:.6px;text-transform:uppercase}.beds{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:18px}.bed{height:94px;background:#8b6848;border:5px solid #a98763;border-radius:9px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px;gap:4px;box-shadow:inset 0 0 0 1px #684a34}.plant{width:17px;height:17px;border-radius:70% 20% 70% 20%;background:#79ba69;transform:rotate(-25deg);justify-self:center;box-shadow:4px 4px 0 #4e9858}.bed:nth-child(2) .plant{background:#a4c86d}.bed:nth-child(3){grid-column:1/3;height:65px;grid-template-columns:repeat(10,1fr)}.bed-name{position:absolute;margin-top:-22px;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px}.map-legend{display:flex;flex-direction:column;gap:13px}.legend-item{display:flex;gap:9px;align-items:center;font-size:12px;color:#59685d}.legend-icon{width:30px;height:30px;border-radius:9px;background:var(--green2);display:grid;place-items:center}
+.object-list{display:flex;flex-direction:column;gap:10px}.object{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.object-icon{width:42px;height:42px;border-radius:12px;background:#edf5e9;display:grid;place-items:center;font-size:20px}.object-main{flex:1;min-width:0}.object-main strong{font-size:13px;display:block}.object-main span{font-size:11px;color:var(--muted)}.tag{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:#e8f4eb;color:#28794b;white-space:nowrap}.tag.demo{background:#fff4df;color:#9a6b1c}
+.video-grid{grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr)}.video-frame{background:#0d1710;aspect-ratio:16/10;position:relative;overflow:hidden}.video-frame video,.video-frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.video-frame video{display:none}.video-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;color:#c3d2c5}.placeholder-icon{font-size:42px;margin-bottom:10px}.video-placeholder strong{display:block;color:white;font-size:15px;margin-bottom:5px}.video-actions{display:flex;gap:9px;flex-wrap:wrap;padding:14px 17px}.status-line{padding:0 17px 15px;color:var(--muted);font-size:12px}.video-side{display:flex;flex-direction:column;gap:14px}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{padding:14px;background:#f7faf6;border:1px solid var(--line);border-radius:11px}.metric span{display:block;font-size:11px;color:var(--muted)}.metric strong{display:block;font-size:24px;margin-top:5px;letter-spacing:-.7px}.metric small{font-size:11px;color:var(--muted);font-weight:500}.range-row{margin-bottom:13px}.range-row:last-child{margin:0}.range-row label{font-size:12px;display:flex;justify-content:space-between;color:#526357}.range-row input{width:100%;accent-color:var(--green);margin-top:8px}.notice{padding:12px 14px;border-radius:10px;background:#fff7e8;color:#8d681f;font-size:11px;line-height:1.55}
+.history-list{display:flex;flex-direction:column;gap:10px}.history-item{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid var(--line);border-radius:12px}.history-thumb{width:58px;height:48px;object-fit:cover;border-radius:8px;background:#eaf1e7}.history-info{flex:1}.history-info strong{display:block;font-size:12px}.history-info span{font-size:11px;color:var(--muted)}.history-metric{font-size:12px;font-weight:800;color:var(--green);text-align:right}
+.env-grid{grid-template-columns:repeat(4,1fr)}.env{padding:16px}.env-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.env-value{font-size:25px;font-weight:800;margin:8px 0 2px}.env-foot{font-size:10px;color:#a47a30}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.event{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}.event-date{font-size:10px;color:var(--muted)}.event strong{display:block;font-size:12px;margin:6px 0 3px}.event p{font-size:11px;color:var(--muted);margin:0}
+.footer{padding:20px 0 36px;color:#879389;font-size:11px;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);margin-top:32px}
+@media(max-width:980px){.overview{grid-template-columns:repeat(2,1fr)}.content-grid,.video-grid{grid-template-columns:1fr}.map-layout{grid-template-columns:1fr 180px}}
+@media(max-width:640px){.shell{padding:0 14px}.topbar{padding:0 14px;height:62px}.top-right .live-pill{display:none}.hero{padding:25px 0 20px;align-items:flex-start;flex-direction:column}.hero-actions{width:100%}.hero-actions .btn{flex:1}.overview{gap:9px}.stat{padding:13px}.stat-value{font-size:24px}.nav a{padding:11px 12px}.map-layout{grid-template-columns:1fr}.map-legend{display:grid;grid-template-columns:1fr 1fr}.plot{min-height:250px;padding:14px}.beds{gap:9px}.bed{height:78px}.env-grid{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:1fr}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo"><div class="logo-mark">✳</div><div>AGRO <span>TWIN</span></div></div>
+  <div class="top-right"><span>Демонстрационная площадка · Участок № 01</span><span class="live-pill"><i></i> Система активна</span></div>
+</header>
+<div class="shell">
+  <section class="hero">
+    <div><div class="eyebrow">Платформа мониторинга и аналитики</div><h1>Цифровой двойник<br>вашего участка</h1><p>Единая цифровая модель участка: объекты, наблюдения с камеры, условия выращивания и история изменений — в одном пространстве.</p></div>
+    <div class="hero-actions"><button class="btn btn-primary" onclick="document.querySelector('#vision').scrollIntoView()">Начать наблюдение ↗</button><button class="btn btn-light" onclick="saveDemoObservation()">Добавить демо-наблюдение</button></div>
+  </section>
+  <nav class="nav"><a href="#overview" class="active">Обзор</a><a href="#objects">Объекты участка</a><a href="#vision">Видеоаналитика</a><a href="#history">Динамика</a><a href="#conditions">Условия</a><a href="#journal">Журнал</a></nav>
+
+  <section class="section" id="overview">
+    <div class="section-head"><div><h2>Состояние участка</h2><p>Сводная информация по цифровым объектам и последним наблюдениям</p></div><span class="tag demo">Демонстрационные данные</span></div>
+    <div class="grid overview">
+      <div class="stat"><div class="stat-label">Цифровая модель</div><div class="stat-value">01</div><div class="stat-note">Участок подключён к системе</div></div>
+      <div class="stat"><div class="stat-label">Объекты на плане</div><div class="stat-value">6</div><div class="stat-note">Грядки, теплица, деревья</div></div>
+      <div class="stat"><div class="stat-label">Наблюдения</div><div class="stat-value" id="observationCount">3</div><div class="stat-note">Сохранённые записи</div></div>
+      <div class="stat"><div class="stat-label">Требуют внимания</div><div class="stat-value">1</div><div class="stat-note" style="color:#d7b56e">Плановый осмотр</div></div>
+    </div>
+  </section>
+
+  <section class="section grid content-grid" id="objects">
+    <div class="panel">
+      <div class="panel-head"><h3>Карта цифрового участка</h3><span class="tiny">Схема объектов · не в масштабе</span></div>
+      <div class="panel-body map-layout">
+        <div class="plot"><div class="plot-label">Участок № 01 · условная схема</div><div class="beds">
+          <div class="bed"><span class="bed-name">ГРЯДКА 01 · ТОМАТЫ</span><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i></div>
+          <div class="bed"><span class="bed-name">ГРЯДКА 02 · ЗЕЛЕНЬ</span><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i></div>
+          <div class="bed"><span class="bed-name">ТЕПЛИЦА · ОГУРЦЫ</span><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i><i class="plant"></i></div>
+        </div></div>
+        <div class="map-legend"><div class="legend-item"><div class="legend-icon">🌱</div><div><b>Грядки</b><br><span class="tiny">Растения и посадки</span></div></div><div class="legend-item"><div class="legend-icon">🏡</div><div><b>Теплица</b><br><span class="tiny">Отдельная зона</span></div></div><div class="legend-item"><div class="legend-icon">🌳</div><div><b>Деревья</b><br><span class="tiny">Многолетние объекты</span></div></div><div class="tiny">Каждый объект имеет карточку, параметры и собственную историю.</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Объекты мониторинга</h3><span class="tiny">6 объектов</span></div>
+      <div class="panel-body object-list">
+        <div class="object"><div class="object-icon">🍅</div><div class="object-main"><strong>Грядка 01 — томаты</strong><span>Посадки · 12 растений</span></div><span class="tag">Норма</span></div>
+        <div class="object"><div class="object-icon">🌿</div><div class="object-main"><strong>Грядка 02 — зелень</strong><span>Укроп и салат · 2 культуры</span></div><span class="tag">Норма</span></div>
+        <div class="object"><div class="object-icon">🥒</div><div class="object-main"><strong>Теплица — огурцы</strong><span>Закрытый грунт</span></div><span class="tag demo">Осмотр</span></div>
+        <div class="object"><div class="object-icon">🌳</div><div class="object-main"><strong>Яблоня № 01</strong><span>Плодовое дерево</span></div><span class="tag">Норма</span></div>
+        <div class="object"><div class="object-icon">🌳</div><div class="object-main"><strong>Яблоня № 02</strong><span>Плодовое дерево</span></div><span class="tag">Норма</span></div>
+        <div class="object"><div class="object-icon">🪴</div><div class="object-main"><strong>Клумба 01</strong><span>Декоративные растения</span></div><span class="tag">Норма</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="vision">
+    <div class="section-head"><div><h2>Видеоаналитика растений</h2><p>Наведите камеру на растение — система выделит зелёные области и рассчитает их характеристики.</p></div><span class="tag">Обработка в браузере</span></div>
+    <div class="grid video-grid">
+      <div class="panel">
+        <div class="panel-head"><h3>Камера наблюдения · Грядка 01</h3><span class="tiny" id="cameraState">Ожидание запуска</span></div>
+        <div class="video-frame">
+          <video id="webcam" autoplay playsinline muted></video><canvas id="output" width="960" height="600"></canvas>
+          <div class="video-placeholder" id="placeholder"><div><div class="placeholder-icon">📷</div><strong>Камера ещё не запущена</strong><span>Разрешите доступ к камере и наведите её на листья.<br>Можно также загрузить фотографию растения.</span></div></div>
+        </div>
+        <div class="video-actions"><button class="btn btn-primary" id="startBtn" disabled>Загрузка CV…</button><button class="btn btn-light" id="stopBtn" disabled>Остановить</button><button class="btn btn-light" id="captureBtn" disabled>Сохранить наблюдение</button><label class="btn btn-light" for="imageInput">Загрузить фото</label><input id="imageInput" type="file" accept="image/*" hidden></div>
+        <div class="status-line" id="message">Загружается модуль компьютерного зрения. Камера доступна на HTTPS (GitHub Pages) или localhost.</div>
+      </div>
+      <div class="video-side">
+        <div class="panel">
+          <div class="panel-head"><h3>Результаты анализа</h3><span class="tiny">Текущий кадр</span></div>
+          <div class="panel-body"><div class="metric-grid">
+            <div class="metric"><span>Найденные области</span><strong id="regionsValue">—</strong></div>
+            <div class="metric"><span>Зелёная поверхность</span><strong id="areaValue">— <small>%</small></strong></div>
+            <div class="metric"><span>Площадь маски</span><strong id="pixelsValue">— <small>px</small></strong></div>
+            <div class="metric"><span>Обработано кадров</span><strong id="framesValue">0</strong></div>
+          </div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Настройки обнаружения</h3></div>
+          <div class="panel-body">
+            <div class="range-row"><label>Минимальный размер области <b id="sensitivityOut">500</b></label><input id="sensitivity" type="range" min="100" max="3000" step="100" value="500"></div>
+            <div class="range-row"><label>Чувствительность к зелёному <b id="greenLevelOut">35</b></label><input id="greenLevel" type="range" min="15" max="90" value="35"></div>
+            <div class="tiny">Настройки влияют на выделение цветовых областей. Освещение, фон и оттенок листьев могут менять результат.</div>
+          </div>
+        </div>
+        <div class="notice"><b>Важно о точности.</b> Сейчас это базовая сегментация по цвету, а не обученная нейросеть. Она не определяет вид растения и не диагностирует болезни. Площадь указывается в пикселях; перевод в см² требует калибровки камеры.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section grid content-grid" id="history">
+    <div class="panel">
+      <div class="panel-head"><h3>История наблюдений</h3><span class="tiny">Данные этого браузера</span></div>
+      <div class="panel-body"><div class="history-list" id="historyList">
+        <div class="history-item"><div class="history-thumb" style="display:grid;place-items:center">🌱</div><div class="history-info"><strong>Первичное наблюдение · Грядка 01</strong><span>Демонстрационная запись · 16 декабря</span></div><div class="history-metric">—</div></div>
+        <div class="history-item"><div class="history-thumb" style="display:grid;place-items:center">🌿</div><div class="history-info"><strong>Контроль состояния · Грядка 02</strong><span>Демонстрационная запись · 14 декабря</span></div><div class="history-metric">—</div></div>
+      </div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Что даёт история</h3></div>
+      <div class="panel-body">
+        <div style="font-size:13px;font-weight:750;margin-bottom:7px">Сравнение одного объекта во времени</div>
+        <p class="muted" style="font-size:12px;margin-top:0">Сохраняйте наблюдения с одной и той же грядки или растения. Система накапливает снимки и измерения, чтобы видеть динамику.</p>
+        <div style="height:1px;background:var(--line);margin:15px 0"></div>
+        <div class="metric-grid"><div class="metric"><span>Последнее наблюдение</span><strong style="font-size:17px" id="lastDate">—</strong></div><div class="metric"><span>Изменение площади</span><strong style="font-size:17px">—</strong></div></div>
+        <p class="tiny" style="margin:12px 0 0">Для корректного сравнения нужны похожий ракурс, расстояние и освещение. Автоматический вывод о росте пока не делается.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="conditions">
+    <div class="section-head"><div><h2>Условия выращивания</h2><p>Контекст, который можно связать с конкретным цифровым объектом.</p></div><span class="tag demo">Симуляция</span></div>
+    <div class="grid env-grid">
+      <div class="panel env"><div class="env-top"><span>Влажность почвы</span><span>💧</span></div><div class="env-value">64<small style="font-size:13px"> %</small></div><div class="env-foot">Демонстрационный датчик</div></div>
+      <div class="panel env"><div class="env-top"><span>Температура воздуха</span><span>🌡️</span></div><div class="env-value">23.8<small style="font-size:13px"> °C</small></div><div class="env-foot">Демонстрационный датчик</div></div>
+      <div class="panel env"><div class="env-top"><span>Освещённость</span><span>☀️</span></div><div class="env-value">12.4<small style="font-size:13px"> klx</small></div><div class="env-foot">Демонстрационный датчик</div></div>
+      <div class="panel env"><div class="env-top"><span>Погода</span><span>⛅</span></div><div class="env-value">Перем.</div><div class="env-foot">Условный погодный сценарий</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="journal">
+    <div class="section-head"><div><h2>Журнал событий</h2><p>Наблюдения и действия, связанные с объектами участка.</p></div></div>
+    <div class="timeline">
+      <div class="event"><div class="event-date">Сегодня · 09:30</div><strong>Плановый осмотр теплицы</strong><p>Объект отмечен для дополнительной проверки. Демо-событие.</p></div>
+      <div class="event"><div class="event-date">Вчера · 18:10</div><strong>Полив грядки 01</strong><p>Запись о выполненном действии. Демо-событие.</p></div>
+      <div class="event"><div class="event-date">14 декабря · 11:00</div><strong>Создан паспорт объекта</strong><p>В систему добавлена грядка 02. Демо-событие.</p></div>
+    </div>
+  </section>
+  <footer><span>AGRO TWIN · Демонстрационный прототип цифрового двойника участка</span><span>Камера и анализ работают локально в браузере. Датчики и журнал содержат демоданные.</span></footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const video=$('webcam'), canvas=$('output'), ctx=canvas.getContext('2d');
+let stream=null,running=false,cvReady=false,frameCount=0,lastProcess=0,src=null,hsv=null,mask=null,cleaned=null,kernel=null,lastMetrics=null;
+function setMessage(t,kind=''){ $('message').textContent=t; $('message').style.color=kind==='error'?'#bd5750':kind==='good'?'#28794b':'#718075';}
+function onOpenCvLoaded(){if(typeof cv!=='undefined'){if(cv.Mat)markCvReady();else cv.onRuntimeInitialized=markCvReady;}}
+function markCvReady(){if(cvReady)return;cvReady=true;$('startBtn').disabled=false;$('startBtn').textContent='Включить камеру';setMessage('Модуль компьютерного зрения готов. Можно запускать камеру.','good');}
+let waitCv=setInterval(()=>{if(!cvReady&&typeof cv!=='undefined'){if(cv.Mat)markCvReady();else cv.onRuntimeInitialized=markCvReady;}if(cvReady)clearInterval(waitCv);},400);
+function releaseMats(){[src,hsv,mask,cleaned,kernel].forEach(m=>{if(m&&!m.isDeleted())m.delete();});src=hsv=mask=cleaned=kernel=null;}
+function initMats(w,h){releaseMats();src=new cv.Mat(h,w,cv.CV_8UC4);hsv=new cv.Mat(h,w,cv.CV_8UC3);mask=new cv.Mat(h,w,cv.CV_8UC1);cleaned=new cv.Mat(h,w,cv.CV_8UC1);kernel=cv.Mat.ones(5,5,cv.CV_8U);}
+async function startCamera(){if(!cvReady)return;try{setMessage('Запрашиваем доступ к камере…');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play();canvas.width=video.videoWidth||960;canvas.height=video.videoHeight||600;initMats(canvas.width,canvas.height);running=true;frameCount=0;lastProcess=0;$('placeholder').style.display='none';$('startBtn').disabled=true;$('stopBtn').disabled=false;$('captureBtn').disabled=false;$('cameraState').textContent='Анализ выполняется';setMessage('Камера включена. Видеопоток анализируется в браузере и не отправляется на сервер.','good');requestAnimationFrame(processFrame);}catch(e){let t='Не удалось включить камеру: '+e.message;if(e.name==='NotAllowedError')t='Доступ к камере запрещён. Разрешите его в настройках браузера.';if(e.name==='NotFoundError')t='Камера не найдена на устройстве.';setMessage(t,'error');$('cameraState').textContent='Ошибка камеры';}}
+function stopCamera(){running=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;releaseMats();$('startBtn').disabled=!cvReady;$('stopBtn').disabled=true;$('captureBtn').disabled=true;$('placeholder').style.display='grid';$('cameraState').textContent='Камера остановлена';setMessage('Камера остановлена. Последнее сохранённое наблюдение осталось в истории.');}
+function analyzeFrame(imageSource,w,h){canvas.width=w;canvas.height=h;ctx.drawImage(imageSource,0,0,w,h);let pixels=ctx.getImageData(0,0,w,h);src.data.set(pixels.data);cv.cvtColor(src,hsv,cv.COLOR_RGBA2RGB);cv.cvtColor(hsv,hsv,cv.COLOR_RGB2HSV);
+const low=new cv.Mat(hsv.rows,hsv.cols,hsv.type(),[30,35,Number($('greenLevel').value)]),high=new cv.Mat(hsv.rows,hsv.cols,hsv.type(),[95,255,255]);cv.inRange(hsv,low,high,mask);low.delete();high.delete();cv.morphologyEx(mask,cleaned,cv.MORPH_OPEN,kernel);cv.morphologyEx(cleaned,cleaned,cv.MORPH_CLOSE,kernel);
+const contours=new cv.MatVector(),hierarchy=new cv.Mat();cv.findContours(cleaned,contours,hierarchy,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE);let regions=0,totalArea=0;const minArea=Number($('sensitivity').value);
+for(let i=0;i<contours.size();i++){const c=contours.get(i),a=cv.contourArea(c);if(a>=minArea){regions++;totalArea+=a;cv.drawContours(src,contours,i,new cv.Scalar(80,210,120,255),3);const r=cv.boundingRect(c);cv.rectangle(src,new cv.Point(r.x,r.y),new cv.Point(r.x+r.width,r.y+r.height),new cv.Scalar(255,195,70,255),2);cv.putText(src,'Green area',new cv.Point(r.x,Math.max(22,r.y-7)),cv.FONT_HERSHEY_SIMPLEX,.65,new cv.Scalar(255,225,120,255),2);}c.delete();}
+cv.imshow('output',src);const percent=cv.countNonZero(cleaned)/(w*h)*100;lastMetrics={regions,percent,pixels:Math.round(totalArea)};$('regionsValue').textContent=regions;$('areaValue').innerHTML=percent.toFixed(1)+' <small>%</small>';$('pixelsValue').innerHTML=Math.round(totalArea).toLocaleString('ru-RU')+' <small>px</small>';contours.delete();hierarchy.delete();}
+function processFrame(ts){if(!running)return;if(ts-lastProcess>220&&video.readyState>=2){lastProcess=ts;try{analyzeFrame(video,video.videoWidth,video.videoHeight);frameCount++;$('framesValue').textContent=frameCount.toLocaleString('ru-RU');}catch(e){console.error(e);setMessage('Ошибка анализа: '+e.message,'error');}}requestAnimationFrame(processFrame);}
+function getHistory(){try{return JSON.parse(localStorage.getItem('agroTwinHistory')||'[]')}catch{return[]}}
+function saveObservation(){if(!lastMetrics){setMessage('Сначала запустите камеру или загрузите изображение.','error');return;}const item={date:new Date().toISOString(),...lastMetrics,image:canvas.toDataURL('image/jpeg',.72),source:'Анализ камеры',object:'Грядка 01'};const arr=getHistory();arr.unshift(item);localStorage.setItem('agroTwinHistory',JSON.stringify(arr.slice(0,20)));renderHistory();setMessage('Наблюдение сохранено в истории этого браузера.','good');}
+function saveDemoObservation(){const item={date:new Date().toISOString(),regions:7,percent:28.6,pixels:18420,image:'',source:'Демо-запись',object:'Грядка 01',demo:true};const arr=getHistory();arr.unshift(item);localStorage.setItem('agroTwinHistory',JSON.stringify(arr.slice(0,20)));renderHistory();document.querySelector('#history').scrollIntoView({behavior:'smooth'});}
+function renderHistory(){const arr=getHistory();$('observationCount').textContent=3+arr.length;$('lastDate').textContent=arr.length?new Date(arr[0].date).toLocaleDateString('ru-RU'):'—';const root=$('historyList');if(!arr.length)return;root.innerHTML=arr.map(x=>`<div class="history-item">${x.image?`<img class="history-thumb" src="${x.image}" alt="Сохранённый кадр">`:'<div class="history-thumb" style="display:grid;place-items:center">🌱</div>'}<div class="history-info"><strong>${x.object} · ${x.source}</strong><span>${new Date(x.date).toLocaleString('ru-RU')}${x.demo?' · демоданные':''}</span></div><div class="history-metric">${Number(x.percent).toFixed(1)}%<br><span class="tiny">${x.regions} обл.</span></div></div>`).join('');}
+$('startBtn').addEventListener('click',startCamera);$('stopBtn').addEventListener('click',stopCamera);$('captureBtn').addEventListener('click',saveObservation);
+$('sensitivity').addEventListener('input',()=> $('sensitivityOut').textContent=$('sensitivity').value);$('greenLevel').addEventListener('input',()=> $('greenLevelOut').textContent=$('greenLevel').value);
+$('imageInput').addEventListener('change',e=>{const file=e.target.files[0];if(!file||!cvReady)return;const img=new Image();img.onload=()=>{try{if(!src)initMats(Math.min(img.width,1280),Math.min(img.height,900));const scale=Math.min(1,1280/img.width,900/img.height),w=Math.round(img.width*scale),h=Math.round(img.height*scale);analyzeFrame(img,w,h);$('placeholder').style.display='none';$('captureBtn').disabled=false;$('cameraState').textContent='Проанализировано фото';setMessage('Изображение обработано. Можно сохранить результат в историю.','good');}catch(err){setMessage('Не удалось обработать фото: '+err.message,'error');}URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(file);e.target.value='';});
+window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());releaseMats();});
+renderHistory();
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+</script>
+</body>
+</html>
